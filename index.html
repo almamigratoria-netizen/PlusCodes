@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Test page for olc.js</title>
+  </head>
+  <body>
+    <form>
+      <label for="plus_code">Plus Code:</label>
+      <input type="text" id="plus_code" size=40 name="plus_code" placeholder="Enter a plus code [, ref]">
+      <input type="button" id="plus2ll" value="Convert">
+      <label for="short_code">Short Code:</label>
+      <input type="text" disabled id="short_code" size=40 name="short_code" placeholder="Short Code">
+    </form>
+    <span>5864P978+2C</span>
+    <form>
+      <label for="lat_lon">Lat/Lon:</label>
+      <input type="text" id="lat_lon" name="lat_lon" size=40 placeholder="Lat, Lon [, ref]">
+      <input type="button" id="ll2plus" value="Convert">
+    </form>
+    <span>-25.28744,-57.63394</span>
+    <br/><br/><hr/><br/>
+    <span>
+      For <b>Plus Code</b> you can enter a full Plus Code or a short code
+      followed by a comma and a reference location, <b>example:</b><br/>
+      P978+2C, Asuncion Paraguay.
+    </span>
+    <br/><br/><hr/><br/>
+    <span>
+      For <b>Lat/Lon</b> you can enter a comma separated lat, lon pair, or
+      a lat,lon pair followed by a comma and a reference location, 
+      <b>example:</b><br/>
+      -25.28744, -57.63394, Asuncion Paraguay<br/>
+      If you do that, the code will generate the full Plus Code and try to 
+      generate a short code.
+    </span>
+    <script type="module">
+      // import OLC from "./OLC.min.js";
+      import OLC from "./OLC.js";
+      function round(n) {
+        return (Math.round(n * 100000)/100000);
+      }
+      // Convert plus code to lat/lon
+      (function() {
+          const el = document.getElementById("plus2ll");
+          el.onclick = async function(e) {
+              if (!e.target) { return false; }
+              const inp = document.getElementById("plus_code").value;
+              const code = inp.split(',')[0];
+              const ref = inp.split(',').slice(1).join(' ');
+              const ll = await OLC.decode(code, ref);
+              const lat = round(ll[0]);
+              const lon = round(ll[1]);
+              document.getElementById("lat_lon").value = lat + "," + lon;
+          }
+      }());
+      // Convert lat/lon to plus code
+      (function() {
+          const el = document.getElementById("ll2plus");
+          el.onclick = async function(e) {
+              if (!e.target) { return false; }
+              const inp = document.getElementById("lat_lon").value
+              const lat = inp.split(',')[0];
+              const lon = inp.split(',')[1];
+              const ref = inp.split(',').slice(2).join(' ');
+              const pc = await OLC.encode(lat, lon, ref);
+              document.getElementById("plus_code").value = pc.code;
+              if (pc.shortCode != undefined) {
+                  const s = pc.shortCode + ", " + ref;
+                  document.getElementById("short_code").value = s;
+              }
+          }
+      }());
+    </script>
+  </body>
+</html>
