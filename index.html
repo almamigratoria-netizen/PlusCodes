@@ -1,7 +1,7 @@
 <!doctype html>
 <html>
   <head>
-    <title>Test page for olc.js</title>
+    <title>Test page for PlusCode.js</title>
   </head>
   <body>
     <form>
@@ -34,8 +34,8 @@
       generate a short code.
     </span>
     <script type="module">
-      // import OLC from "./OLC.min.js";
-      import OLC from "./OLC.js";
+      import PlusCodes from "./PlusCodes.mjs";
+      import OLC from "./HandBuildOLC.js";
       function round(n) {
         return (Math.round(n * 100000)/100000);
       }
@@ -47,7 +47,8 @@
               const inp = document.getElementById("plus_code").value;
               const code = inp.split(',')[0];
               const ref = inp.split(',').slice(1).join(' ');
-              const ll = await OLC.decode(code, ref);
+              //const ll = await PlusCodes.decode(code, ref);
+              const ll = await PlusCodes.decode(inp);
               const lat = round(ll[0]);
               const lon = round(ll[1]);
               document.getElementById("lat_lon").value = lat + "," + lon;
@@ -62,7 +63,7 @@
               const lat = inp.split(',')[0];
               const lon = inp.split(',')[1];
               const ref = inp.split(',').slice(2).join(' ');
-              const pc = await OLC.encode(lat, lon, ref);
+              const pc = await PlusCodes.encode(lat, lon, ref);
               document.getElementById("plus_code").value = pc.code;
               if (pc.shortCode != undefined) {
                   const s = pc.shortCode + ", " + ref;
@@ -70,6 +71,8 @@
               }
           }
       }());
+
+
     </script>
   </body>
 </html>
